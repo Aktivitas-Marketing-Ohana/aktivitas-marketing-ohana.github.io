@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0d7a5f">
-<title>Pantau Marketing</title>
+<meta name="theme-color" content="#000000">
+<title>Pantau Marketing · Ohana Enterprise</title>
+<link rel="icon" href="logo-ohana.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
@@ -167,6 +168,18 @@ section.view{display:flex;flex-direction:column;gap:16px}
 .lightbox{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:90vh;border-radius:8px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px)}
+.top{background:#000;border-bottom-color:#000;color:#fff}
+body::before{background:#000!important}
+.brandlogo{height:44px;width:auto;display:block;flex:none}
+.top .brand{gap:14px;min-width:0}
+.top .whobtn{border-left:1px solid #333;padding-left:14px;min-width:0}
+.top .whobtn b{font-size:14px;color:#fff}
+.top .whobtn small{color:#9aa4b2}
+.top .whobtn small u{color:#8bb8e8}
+.top .desk-nav button{color:#b9c2cc}
+.top .desk-nav button[aria-current="page"]{background:#1b2633;color:#fff;box-shadow:none}
+.welcome-brand{background:#000;border-radius:14px;padding:12px 16px}
+@media (max-width:420px){.brandlogo{height:36px}.top .whobtn b{font-size:13px}}
 .whobtn{border:0;background:none;padding:0;text-align:left;cursor:pointer;color:inherit}
 .whobtn small u{text-decoration:none;color:var(--accent);font-weight:700}
 .score{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums;border-radius:10px;padding:4px 10px;font-size:15px;border:0;cursor:pointer}
@@ -201,7 +214,7 @@ table.rekap tfoot td{font-weight:800;background:var(--surface-2)}
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="brand"><div class="logo">PM</div><button class="whobtn" id="whobtn" type="button"><b>Pantau Marketing</b><small id="whoami">Follow up · aktivitas · hasil</small></button></div>
+  <div class="brand"><img src="logo-ohana.png" alt="Ohana Enterprise" class="brandlogo"><button class="whobtn" id="whobtn" type="button"><b>Pantau Marketing</b><small id="whoami">Follow up · aktivitas · hasil</small></button></div>
   <nav class="desk-nav" id="desknav"></nav>
 </div></header>
 
@@ -209,14 +222,14 @@ table.rekap tfoot td{font-weight:800;background:var(--surface-2)}
   <div id="banner" class="banner" hidden></div>
 
   <section class="view" id="v-dasbor">
-    <div class="row"><h2>Ringkasan tim</h2></div>
+    <div class="row"><h2 id="hRing">Ringkasan tim</h2></div>
     <div class="chips" id="periodChips"></div>
     <div class="kpis" id="kpis"></div>
     <div class="card" id="dueCard">
       <div class="row"><h3>Perlu di-follow up</h3><span class="spacer faint" id="dueCount"></span></div>
       <div class="list" id="dueList" style="margin-top:10px"></div>
     </div>
-    <div class="row"><h2>Kinerja per marketing</h2></div>
+    <div class="row"><h2 id="hKin">Kinerja per marketing</h2></div>
     <div class="team" id="teamCards"></div>
   </section>
 
@@ -311,6 +324,16 @@ const S={tim:[],prospek:[],akt:[],loaded:{tim:false,prospek:false,akt:false},
   isOwner:false,ownerEmail:"",cfg:null,rkMode:lsGet("pm.rkMode")||"harian",rkDate:today(),welcomeShown:false};
 let db=null,assets=null,downloads=true,sb=null;
 const timAktif=()=>S.tim.filter(m=>m.aktif!==false);
+const RAW={tim:[],prospek:[],akt:[]};
+/* Marketing (bukan owner) hanya melihat data miliknya sendiri */
+function applyScope(){
+  if(S.isOwner){S.tim=RAW.tim;S.prospek=RAW.prospek;S.akt=RAW.akt;return}
+  const me=S.me;
+  S.tim=RAW.tim;
+  S.prospek=me?RAW.prospek.filter(p=>p.marketingId===me):[];
+  S.akt=me?RAW.akt.filter(a=>a.marketingId===me):[];
+}
+const timTerlihat=()=>S.isOwner?timAktif():timAktif().filter(m=>m.id===S.me);
 const CFG0={aktPerHari:5,hariKerja:6,klienPerBulan:10};
 const cfg=()=>Object.assign({},CFG0,S.cfg||{});
 const BOBOT=[{k:"akt",l:"Aktivitas vs target",w:35},{k:"baru",l:"Calon klien baru vs target",w:20},{k:"konv",l:"Konversi (closing ÷ selesai)",w:20},{k:"nilai",l:"Nilai closing vs target",w:25}];
@@ -391,6 +414,7 @@ function loadingOrEmpty(box,kind){
 function chipRow(box,items,cur,on){box.replaceChildren(...items.map(it=>h("button",{class:"chip","aria-pressed":String(it.k===cur),onclick:()=>on(it.k),text:it.l})))}
 
 function renderDasbor(){
+  $("#hRing").textContent=S.isOwner?"Ringkasan tim":"Ringkasan saya";$("#hKin").textContent=S.isOwner?"Kinerja per marketing":"Kinerja saya";
   chipRow($("#periodChips"),PERIODS,S.period,k=>{S.period=k;lsSet("pm.period",k);renderDasbor()});
   const r=range(S.period);
   const akt=S.akt.filter(a=>inR(a.tanggal,r));
@@ -414,10 +438,10 @@ function renderDasbor(){
   // per marketing
   const tc=$("#teamCards");
   if(loadingOrEmpty(tc))return;
-  if(!timAktif().length){tc.replaceChildren(h("div",{class:"empty",style:"grid-column:1/-1"},h("b",{text:"Belum ada anggota tim"}),h("span",{text:"Tambahkan nama-nama marketing dulu. Setelah itu setiap orang bisa mencatat follow up, aktivitas, dan foto bukti."}),h("button",{class:"btn primary",onclick:()=>{go("tim");setTimeout(()=>editM(),50)},text:"+ Tambah marketing"})));return}
+  if(!timTerlihat().length){tc.replaceChildren(h("div",{class:"empty",style:"grid-column:1/-1"},h("b",{text:"Belum ada anggota tim"}),h("span",{text:"Tambahkan nama-nama marketing dulu. Setelah itu setiap orang bisa mencatat follow up, aktivitas, dan foto bukti."}),h("button",{class:"btn primary",onclick:()=>{go("tim");setTimeout(()=>editM(),50)},text:"+ Tambah marketing"})));return}
   const days=[...Array(7)].map((_,i)=>addDays(t,i-6));
   const month=range("bulan");
-  const rows=timAktif().map(m=>{
+  const rows=timTerlihat().map(m=>{
     const a=akt.filter(x=>x.marketingId===m.id);
     const pAll=S.prospek.filter(p=>p.marketingId===m.id);
     const c=clos.filter(p=>p.marketingId===m.id);
@@ -551,7 +575,7 @@ function rkCsv(){const{r,rows}=rkData();const q=v=>'"'+String(v).replace(/"/g,'"
 
 /* ---------- masuk / daftar (tanpa kata sandi) ---------- */
 function nextKode(){const n=S.tim.map(m=>parseInt(String(m.kode||"").replace(/\D/g,""),10)||0);return"MKT-"+String(Math.max(0,...n)+1).padStart(3,"0")}
-function setMe(id){S.me=id;lsSet("pm.me",id);render()}
+function setMe(id){S.me=id;lsSet("pm.me",id);applyScope();render()}
 function welcome(force){
   if(document.querySelector(".welcome"))return;
   const close=()=>{w.remove();render()};
@@ -573,7 +597,7 @@ function welcome(force){
     catch(e){btn.disabled=false;btn.textContent="Buat ID saya";toast(errMsg(e))}};
   reg.append(h("h3",{text:"Belum terdaftar? Buat ID baru"}),field("Nama",nama),field("No. HP / WA",hp),btn);
   const w=h("div",{class:"welcome",role:"dialog","aria-modal":"true","aria-label":"Masuk"},h("div",{class:"in"},
-    h("div",{class:"row"},h("div",{class:"logo",text:"PM"}),h("b",{text:"Pantau Marketing"}),S.me||S.isOwner||force?h("button",{class:"x spacer","aria-label":"Tutup",onclick:close,text:"×"}):null),
+    h("div",{class:"row welcome-brand"},h("img",{src:"logo-ohana.png",alt:"Ohana Enterprise",class:"brandlogo"}),S.me||S.isOwner||force?h("button",{class:"x spacer","aria-label":"Tutup",onclick:close,text:"×"}):null),
     h("h1",{text:"Siapa Anda?"}),h("p",{class:"muted",style:"margin:0",text:"Pilih nama Anda. Tidak perlu kata sandi."}),q,list,reg,
     S.isOwner?h("button",{class:"btn",onclick:close,text:"Saya owner, lihat semua data saja"}):h("button",{class:"btn",onclick:()=>{w.remove();ownerLogin()},text:"Masuk sebagai owner"})));
   document.body.append(w);
@@ -590,11 +614,11 @@ function renderTim(){
   renderCfg();renderOwnerCard();$("#addM").hidden=!S.isOwner;
   const box=$("#timList");if(loadingOrEmpty(box))return;
   if(!S.tim.length){box.replaceChildren(h("div",{class:"empty"},h("b",{text:"Belum ada anggota tim"}),h("span",{text:"Marketing mendaftar sendiri lewat tombol Ganti / daftar di atas. Owner juga bisa menambahkan nama di sini."}),S.isOwner?h("button",{class:"btn primary",onclick:()=>editM(),text:"+ Tambah marketing"}):null));return}
-  box.replaceChildren(...S.tim.map(m=>h(S.isOwner?"button":"div",{class:"item",style:S.isOwner?"":"cursor:default",onclick:S.isOwner?()=>editM(m):null},
+  box.replaceChildren(...S.tim.filter(m=>S.isOwner||m.id===S.me).map(m=>h(S.isOwner?"button":"div",{class:"item",style:S.isOwner?"":"cursor:default",onclick:S.isOwner?()=>editM(m):null},
     h("div",{class:"t"},h("div",{class:"avatar",style:"width:30px;height:30px;font-size:12px;background:"+mColor(m.id)+";color:#fff",text:initials(m.nama)}),
       h("div",{style:"flex:1;min-width:0"},h("h3",null,m.nama,m.aktif===false?h("span",{class:"pill st-batal",style:"margin-left:6px",text:"Nonaktif"}):null),h("div",{class:"faint",text:[m.kode,m.hp,m.wilayah,Number(m.target)?"Target "+fmtRpShort(m.target)+"/bln":null].filter(Boolean).join(" · ")||"Ketuk untuk mengubah"}))))));
 }
-function fillMSelect(sel,val,allLabel){const opts=[];if(allLabel)opts.push(h("option",{value:"",text:allLabel}));S.tim.forEach(m=>opts.push(h("option",{value:m.id,text:m.nama})));sel.replaceChildren(...opts);sel.value=val||""}
+function fillMSelect(sel,val,allLabel){const opts=[];if(allLabel&&S.isOwner)opts.push(h("option",{value:"",text:allLabel}));S.tim.filter(m=>S.isOwner||m.id===S.me).forEach(m=>opts.push(h("option",{value:m.id,text:m.nama})));sel.replaceChildren(...opts);sel.value=val||""}
 
 /* ---------- sheet (form) ---------- */
 function sheet(title,body,{onSave,onDelete,saveLabel="Simpan"}={}){
@@ -613,7 +637,7 @@ function sheet(title,body,{onSave,onDelete,saveLabel="Simpan"}={}){
   const f=ov.querySelector("input,select,textarea");if(f&&matchMedia("(min-width:760px)").matches)f.focus();
 }
 function field(label,input,hint){const id=input.id||("f"+Math.random().toString(36).slice(2,8));input.id=id;return h("div",{class:"field"},h("label",{for:id,text:label}),input,hint?h("span",{class:"hint",text:hint}):null)}
-function mSelect(id,val){const s=h("select",{id});s.append(h("option",{value:"",text:"Pilih marketing"}));S.tim.filter(m=>m.aktif!==false||m.id===val).forEach(m=>s.append(h("option",{value:m.id,text:m.nama})));s.value=val||"";return s}
+function mSelect(id,val){const s=h("select",{id});s.append(h("option",{value:"",text:"Pilih marketing"}));S.tim.filter(m=>(m.aktif!==false||m.id===val)&&(S.isOwner||m.id===S.me)).forEach(m=>s.append(h("option",{value:m.id,text:m.nama})));s.value=val||"";return s}
 function errMsg(e){const c=e&&e.code;if(e&&e.owner)return e.message;if(c==="42501")return"Hanya owner yang bisa melakukan ini.";if(c&&/^[0-9A-Z]{5}$|^PGRST/.test(c))return"Gagal menyimpan: "+(e.message||c);if(c==="invalid_argument")return"Tidak bisa menyimpan. Akun Anda mungkin hanya punya akses lihat.";if(c==="quota_exceeded")return"Penyimpanan penuh. Hapus data lama lalu coba lagi.";if(e&&e.message&&!c)return e.message;return"Gagal menyimpan ("+(c||"error")+"). Coba lagi."}
 function needDb(){if(!db){toast("Belum tersambung ke server. Periksa koneksi internet lalu muat ulang.");return false}return true}
 function rupiahInput(id,val){const i=h("input",{id,inputmode:"numeric",placeholder:"0",value:Number(val)?Number(val).toLocaleString("id-ID"):""});i.addEventListener("input",()=>{const n=parseRp(i.value);i.value=n?n.toLocaleString("id-ID"):""});return i}
@@ -773,7 +797,7 @@ function makeDb(){
     doc:id=>docRef(t,id)};return q};
   return{collection:coll,doc:p=>{const[t,id]=p.split("/");return docRef(t,id)}};
 }
-async function refreshOwner(){try{const{data}=await sb.auth.getSession();const em=(data.session&&data.session.user&&data.session.user.email)||"";S.ownerEmail=em;S.isOwner=!!em}catch(e){S.isOwner=false}show(S.view)}
+async function refreshOwner(){try{const{data}=await sb.auth.getSession();const em=(data.session&&data.session.user&&data.session.user.email)||"";S.ownerEmail=em;S.isOwner=!!em}catch(e){S.isOwner=false}applyScope();show(S.view)}
 function renderOwnerCard(){const c=$("#ownerCard");
   c.replaceChildren(h("div",{style:"flex:1;min-width:0"},h("div",{class:"faint",text:"Akses owner"}),h("b",{text:S.isOwner?S.ownerEmail:"Belum masuk"})),
     S.isOwner?h("button",{class:"btn sm",onclick:async()=>{await sb.auth.signOut();toast("Anda sudah keluar")},text:"Keluar"}):h("button",{class:"btn sm primary",onclick:ownerLogin,text:"Masuk owner"}))}
@@ -799,7 +823,7 @@ function newPassword(){const pw=h("input",{id:"o-new",type:"password",autocomple
     if(S.me&&timAktif().some(m=>m.id===S.me))return;
     S.me="";if(!S.isOwner)welcome(false)};
   db.doc("pengaturan/umum").onSnapshot(sn=>{S.cfg=sn.exists?sn.data():null;render()},()=>{});
-  const sub=(key,q)=>{q.onSnapshot(sn=>{S[key]=sn.docs.map(d=>Object.assign({},d.data()));S.loaded[key]=true;if(S.loaded.tim&&S.loaded.prospek&&S.loaded.akt){clearTimeout(timer);banner("");afterLoad()}render()},
+  const sub=(key,q)=>{q.onSnapshot(sn=>{RAW[key]=sn.docs.map(d=>Object.assign({},d.data()));applyScope();S.loaded[key]=true;if(S.loaded.tim&&S.loaded.prospek&&S.loaded.akt){clearTimeout(timer);banner("");afterLoad()}render()},
     e=>{S.loaded[key]=true;banner("Sebagian data gagal dimuat. Periksa internet lalu muat ulang halaman.");render()})};
   sub("tim",db.collection("tim"));sub("prospek",db.collection("prospek"));sub("akt",db.collection("aktivitas"));
   setInterval(()=>{if(document.visibilityState==="visible"&&!document.querySelector(".overlay"))refetchAll()},30000);
