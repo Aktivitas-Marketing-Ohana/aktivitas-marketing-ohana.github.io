@@ -143,7 +143,7 @@ section.view{display:flex;flex-direction:column;gap:16px}
 .search{flex:1;min-width:160px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 12px}
 
 /* sheet */
-.overlay{position:fixed;inset:0;z-index:20;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}
+.overlay{position:fixed;inset:0;z-index:30;background:rgba(10,20,16,.45);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;overflow:hidden}
 @media (min-width:640px){.overlay{align-items:center}.sheet{border-radius:18px}}
 .sheet header{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
@@ -165,7 +165,7 @@ section.view{display:flex;flex-direction:column;gap:16px}
 .photos .ph button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:13px;line-height:1}
 .addph{width:76px;height:76px;border-radius:10px;border:1.5px dashed var(--line);display:grid;place-items:center;color:var(--ink-3);cursor:pointer;font-size:12px;font-weight:700;text-align:center;background:var(--bg)}
 .addph input{display:none}
-.lightbox{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
+.lightbox{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px;cursor:zoom-out}
 .lightbox img{max-width:100%;max-height:90vh;border-radius:8px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:14px;max-width:calc(100% - 32px)}
 .top{background:#000;border-bottom-color:#000;color:#fff}
@@ -193,7 +193,7 @@ body::before{background:#000!important}
 .ind .bar{grid-column:1/-1;height:6px;margin-bottom:6px}
 .ind .bar i.lo{background:var(--bad)} .ind .bar i.mid{background:var(--warn)}
 .tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
-table.rekap{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:960px}
+table.rekap{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums;min-width:1140px}
 table.rekap th,table.rekap td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 table.rekap th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-3);font-weight:700;background:var(--surface-2)}
 table.rekap th:first-child,table.rekap td:first-child{text-align:left;position:sticky;left:0;background:inherit}
@@ -288,7 +288,7 @@ const VIEWS=[
 ];
 const STATUS=[{k:"baru",l:"Baru"},{k:"dihubungi",l:"Dihubungi"},{k:"negosiasi",l:"Negosiasi"},{k:"closing",l:"Closing"},{k:"batal",l:"Batal"}];
 const SL=Object.fromEntries(STATUS.map(s=>[s.k,s.l]));
-const JENIS=["Telepon","WhatsApp","WFC","Visit Venue","Kunjungan","Meeting","Presentasi","Lainnya"];
+const JENIS=["Telepon","WhatsApp","WFC","Visit Venue","Pameran","Technical Meeting","Kunjungan","Meeting","Presentasi","Lainnya"];
 const HASIL=["Lanjut follow up","Tertarik","Minta penawaran","Tidak tertarik","Closing"];
 const SUMBER=["Instagram","Facebook","TikTok","WhatsApp","Website","Referensi","Pameran","Walk-in","Telepon masuk"];
 const PERIODS=[{k:"hari",l:"Hari ini"},{k:"7",l:"7 hari"},{k:"bulan",l:"Bulan ini"},{k:"lalu",l:"Bulan lalu"},{k:"semua",l:"Semua"}];
@@ -363,10 +363,10 @@ function stats(mId,r){
   const score=sw&&(A.length||P.length)?Math.round(ss/sw*100):null;
   const tel=A.filter(x=>x.jenis==="Telepon"||x.jenis==="WhatsApp").length;
   const kun=A.filter(x=>x.jenis==="Kunjungan"||x.jenis==="Meeting"||x.jenis==="Presentasi").length;
-  const wfc=A.filter(x=>x.jenis==="WFC").length,venue=A.filter(x=>x.jenis==="Visit Venue").length;
+  const wfc=A.filter(x=>x.jenis==="WFC").length,venue=A.filter(x=>x.jenis==="Visit Venue").length,pameran=A.filter(x=>x.jenis==="Pameran").length,tm=A.filter(x=>x.jenis==="Technical Meeting").length;
   const dihub=new Set(A.filter(x=>x.prospekId).map(x=>x.prospekId)).size;
   const foto=A.reduce((s,x)=>s+((x.foto||[]).length),0);
-  return{mId,nama:m.nama||"(tanpa nama)",kode:m.kode||"",score,grade:grade(score),comp,akt:A.length,tel,kun,wfc,venue,dihub,foto,baru,closing:clos.length,batal:bat,nilai,aktif:aktif.length,telat};
+  return{mId,nama:m.nama||"(tanpa nama)",kode:m.kode||"",score,grade:grade(score),comp,akt:A.length,tel,kun,wfc,venue,pameran,tm,dihub,foto,baru,closing:clos.length,batal:bat,nilai,aktif:aktif.length,telat};
 }
 function scoreBadge(st,onclick){const g=st.grade;return h("button",{class:"score g-"+g.g,title:g.l,onclick},st.score==null?"–":String(st.score),h("small",{text:g.g==="x"?"":g.g+" · "+g.l}))}
 function indCard(st){return h("div",{class:"card mcard"},
@@ -375,7 +375,7 @@ function indCard(st){return h("div",{class:"card mcard"},
   h("div",{class:"ind"},...BOBOT.flatMap(b=>{const c=st.comp[b.k];const pct=c.p==null?null:Math.round(c.p*100);
     return[h("span",{text:b.l+" ("+b.w+"%)"}),h("b",{class:"num",text:pct==null?"n/a":pct+"%"}),h("span",{class:"faint",style:"grid-column:1/-1",text:c.txt}),
       h("div",{class:"bar"},h("i",{class:pct==null?"":pct<55?"lo":pct<70?"mid":"",style:"width:"+(pct||0)+"%"}))]})))}
-function showInd(st){sheet("Indikator: "+st.nama,[indCard(st),h("p",{class:"faint",style:"margin:0",text:"Skor = rata-rata berbobot dari indikator yang punya data. Indikator n/a tidak ikut dihitung. A ≥ 85, B ≥ 70, C ≥ 55, D di bawahnya."})],{onSave:async()=>{},saveLabel:"Tutup"})}
+function showInd(st){if(!S.isOwner)return;sheet("Indikator: "+st.nama,[indCard(st),h("p",{class:"faint",style:"margin:0",text:"Skor = rata-rata berbobot dari indikator yang punya data. Indikator n/a tidak ikut dihitung. A ≥ 85, B ≥ 70, C ≥ 55, D di bawahnya."})],{onSave:async()=>{},saveLabel:"Tutup"})}
 const mName=id=>(S.tim.find(m=>m.id===id)||{}).nama||"(tanpa nama)";
 const mColor=id=>{const i=S.tim.findIndex(m=>m.id===id);return AV[(i<0?0:i)%AV.length]};
 const pById=id=>S.prospek.find(p=>p.id===id);
@@ -458,8 +458,8 @@ function renderDasbor(){
     const tgt=Number(r.m.target)||0;const pct=tgt?Math.min(100,Math.round(r.cMonth/tgt*100)):0;
     return h("div",{class:"card mcard"},
       h("div",{class:"mhead"},h("div",{class:"avatar",style:"background:"+mColor(r.m.id)+";color:#fff",text:initials(r.m.nama)}),
-        h("div",{style:"flex:1;min-width:0"},h("h3",null,h("span",{class:"rank",text:"#"+(i+1)+" "}),r.m.nama),h("div",{class:"faint",text:r.aktif+" calon klien aktif · konversi "+r.konv+"%"})),
-        scoreBadge(r.st,()=>showInd(r.st))),
+        h("div",{style:"flex:1;min-width:0"},h("h3",null,S.isOwner?h("span",{class:"rank",text:"#"+(i+1)+" "}):null,r.m.nama),h("div",{class:"faint",text:r.aktif+" calon klien aktif · konversi "+r.konv+"%"})),
+        S.isOwner?scoreBadge(r.st,()=>showInd(r.st)):null),
       h("div",{class:"mstats"},
         h("div",null,h("b",{text:r.a}),h("span",{text:"Aktivitas"})),
         h("div",null,h("b",{text:r.baru}),h("span",{text:"Klien baru"})),
@@ -540,8 +540,8 @@ function rkLabel(r){if(S.rkMode==="harian")return fmtTglPanjang(r[0]);
   return new Date(r[0]+"T00:00:00").toLocaleDateString("id-ID",{month:"long",year:"numeric"})}
 function rkShift(n){const d=new Date(S.rkDate+"T00:00:00");if(S.rkMode==="harian")d.setDate(d.getDate()+n);else if(S.rkMode==="mingguan")d.setDate(d.getDate()+7*n);else{d.setDate(1);d.setMonth(d.getMonth()+n)}S.rkDate=ymd(d);renderRekap()}
 function rkData(){const r=rkRange();const rows=S.tim.filter(m=>m.aktif!==false||S.akt.some(x=>x.marketingId===m.id&&inR(x.tanggal,r))).map(m=>stats(m.id,r)).sort((a,b)=>(b.score??-1)-(a.score??-1)||b.nilai-a.nilai||b.akt-a.akt);
-  const tot=rows.reduce((t,x)=>{["akt","tel","kun","wfc","venue","dihub","baru","closing","batal","nilai","foto"].forEach(k=>t[k]=(t[k]||0)+x[k]);return t},{});return{r,rows,tot}}
-const RK_COLS=[["Skor","score"],["Aktivitas","akt"],["Telp/WA","tel"],["WFC","wfc"],["Visit Venue","venue"],["Kunjungan/Meeting","kun"],["Klien baru","baru"],["Dihubungi","dihub"],["Closing","closing"],["Batal","batal"],["Nilai closing","nilai"],["Foto bukti","foto"]];
+  const tot=rows.reduce((t,x)=>{["akt","tel","kun","wfc","venue","pameran","tm","dihub","baru","closing","batal","nilai","foto"].forEach(k=>t[k]=(t[k]||0)+x[k]);return t},{});return{r,rows,tot}}
+const RK_COLS=[["Skor","score"],["Aktivitas","akt"],["Telp/WA","tel"],["WFC","wfc"],["Visit Venue","venue"],["Pameran","pameran"],["Technical Meeting","tm"],["Kunjungan/Meeting","kun"],["Klien baru","baru"],["Dihubungi","dihub"],["Closing","closing"],["Batal","batal"],["Nilai closing","nilai"],["Foto bukti","foto"]];
 function renderRekap(){
   chipRow($("#rekapMode"),[{k:"harian",l:"Harian"},{k:"mingguan",l:"Mingguan"},{k:"bulanan",l:"Bulanan"}],S.rkMode,k=>{S.rkMode=k;lsSet("pm.rkMode",k);renderRekap()});
   const{r,rows,tot}=rkData();
@@ -566,7 +566,7 @@ function renderRekap(){
 }
 function rkText(){const{r,rows,tot}=rkData();const L=["*REKAP MARKETING "+S.rkMode.toUpperCase()+"*",rkLabel(r),""];
   rows.forEach((x,i)=>{L.push((i+1)+". *"+x.nama+"*"+(x.kode?" ("+x.kode+")":"")+" — skor "+(x.score??"-")+(x.grade.g!=="x"?" ("+x.grade.g+")":""));
-    L.push("   Aktivitas "+x.akt+" (telp/WA "+x.tel+", WFC "+x.wfc+", visit venue "+x.venue+", kunjungan "+x.kun+") · klien baru "+x.baru+" · dihubungi "+x.dihub+" · closing "+x.closing+" · batal "+x.batal+" · "+fmtRp(x.nilai))});
+    L.push("   Aktivitas "+x.akt+" (telp/WA "+x.tel+", WFC "+x.wfc+", visit venue "+x.venue+", pameran "+x.pameran+", technical meeting "+x.tm+", kunjungan "+x.kun+") · klien baru "+x.baru+" · dihubungi "+x.dihub+" · closing "+x.closing+" · batal "+x.batal+" · "+fmtRp(x.nilai))});
   L.push("","Total: aktivitas "+(tot.akt||0)+", klien baru "+(tot.baru||0)+", closing "+(tot.closing||0)+", nilai "+fmtRp(tot.nilai||0));return L.join("\n")}
 function rkCsv(){const{r,rows}=rkData();const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
   const head=["Periode","Marketing","ID","Skor","Nilai huruf",...RK_COLS.slice(1).map(c=>c[0]),...BOBOT.map(b=>b.l+" (%)")];
@@ -576,29 +576,45 @@ function rkCsv(){const{r,rows}=rkData();const q=v=>'"'+String(v).replace(/"/g,'"
 /* ---------- masuk / daftar (tanpa kata sandi) ---------- */
 function nextKode(){const n=S.tim.map(m=>parseInt(String(m.kode||"").replace(/\D/g,""),10)||0);return"MKT-"+String(Math.max(0,...n)+1).padStart(3,"0")}
 function setMe(id){S.me=id;lsSet("pm.me",id);applyScope();render()}
+function pinInput(id){return h("input",{id,type:"password",inputmode:"numeric",autocomplete:"off",maxlength:"6",placeholder:"••••"})}
+async function askPin(m,closeWelcome){
+  let st="ada";try{const{data}=await sb.rpc("status_pin",{p_id:m.id});st=data||"ada"}catch(e){}
+  const ok=v=>{pin=v;lsSet("pm.pin",v);setMe(m.id);refetchAll();if(closeWelcome)closeWelcome();toast("Halo, "+m.nama)};
+  if(st==="belum"){const a=pinInput("p-new1"),b=pinInput("p-new2");
+    sheet("Buat PIN untuk "+m.nama,[h("p",{class:"muted",style:"margin:0",text:"Anda belum punya PIN. Buat PIN 4–6 angka, lalu ingat baik-baik."}),h("div",{class:"two"},field("PIN baru",a),field("Ulangi PIN",b))],{saveLabel:"Simpan PIN",
+      onSave:async()=>{if(!/^[0-9]{4,6}$/.test(a.value)){toast("PIN harus 4–6 angka");return false}if(a.value!==b.value){toast("Kedua PIN tidak sama");return false}
+        const{error}=await sb.rpc("buat_pin",{p_id:m.id,p_pin:a.value});if(error)throw error;ok(a.value)}});return}
+  const a=pinInput("p-in");
+  sheet("Masuk sebagai "+m.nama,[field("PIN",a),h("p",{class:"hint",style:"margin:0",text:"Lupa PIN? Minta owner mereset PIN Anda."})],{saveLabel:"Masuk",
+    onSave:async()=>{const{data,error}=await sb.rpc("masuk_pin",{p_id:m.id,p_pin:a.value});if(error)throw error;if(data!=="ok"){toast(errMsg(new Error(String(data))));a.value="";return false}ok(a.value)}});
+}
 function welcome(force){
   if(document.querySelector(".welcome"))return;
   const close=()=>{w.remove();render()};
   const q=h("input",{class:"search",type:"search",placeholder:"Cari nama Anda",id:"w-q",style:"width:100%"});
   const list=h("div",{class:"list"});
   const draw=()=>{const s=q.value.toLowerCase();const L=timAktif().filter(m=>!s||(m.nama||"").toLowerCase().includes(s)||(m.kode||"").toLowerCase().includes(s));
-    list.replaceChildren(...(L.length?L.map(m=>h("button",{class:"namebtn",onclick:()=>{setMe(m.id);close();toast("Halo, "+m.nama)}},
+    list.replaceChildren(...(L.length?L.map(m=>h("button",{class:"namebtn",onclick:()=>{if(S.isOwner){setMe(m.id);close();toast("Halo, "+m.nama);return}askPin(m,close)}},
       h("div",{class:"avatar",style:"width:34px;height:34px;font-size:13px;background:"+mColor(m.id)+";color:#fff",text:initials(m.nama)}),h("b",{style:"flex:1;min-width:0",text:m.nama}),h("span",{class:"kode",text:m.kode||""}))):[h("div",{class:"faint",text:S.tim.length?"Nama tidak ditemukan. Daftar di bawah.":"Belum ada yang terdaftar. Jadilah yang pertama."})]))};
   q.addEventListener("input",draw);draw();
   const nama=h("input",{id:"w-nama",placeholder:"Nama lengkap Anda"});const hp=h("input",{id:"w-hp",inputmode:"tel",placeholder:"08xx (boleh kosong)"});
+  const pin1=pinInput("w-pin1"),pin2=pinInput("w-pin2");
   const reg=h("div",{class:"card",style:"display:flex;flex-direction:column;gap:12px"});
   const btn=h("button",{class:"btn primary",text:"Buat ID saya"});
   btn.onclick=async()=>{if(!needDb())return;const n=nama.value.trim();if(!n){toast("Tulis nama Anda dulu");nama.focus();return}
     if(S.tim.some(m=>(m.nama||"").trim().toLowerCase()===n.toLowerCase())){toast("Nama ini sudah terdaftar. Pilih dari daftar di atas.");return}
+    if(!/^[0-9]{4,6}$/.test(pin1.value)){toast("Buat PIN 4–6 angka");pin1.focus();return}
+    if(pin1.value!==pin2.value){toast("Kedua PIN tidak sama");pin2.focus();return}
     btn.disabled=true;btn.textContent="Membuat ID…";
-    try{const kode=nextKode();const ref=await db.collection("tim").add({nama:n,hp:hp.value.trim(),wilayah:"",target:0,kode,aktif:true,dibuat:Date.now(),diubah:Date.now()});
-      setMe(ref.id);reg.replaceChildren(h("div",{class:"idcard"},h("div",{class:"faint",text:"ID marketing Anda"}),h("b",{text:kode}),h("div",{text:n})),
-        h("p",{class:"faint",style:"margin:0",text:"Simpan ID ini. Lain kali cukup pilih nama Anda di daftar."}),h("button",{class:"btn primary",onclick:close,text:"Mulai mencatat"}))}
+    try{const{data:r,error}=await sb.rpc("daftar_marketing",{p_nama:n,p_hp:hp.value.trim(),p_pin:pin1.value});if(error)throw error;const kode=r.kode;
+      pin=pin1.value;lsSet("pm.pin",pin);await refetch("tim").catch(()=>{});setMe(r.id);refetchAll();
+      reg.replaceChildren(h("div",{class:"idcard"},h("div",{class:"faint",text:"ID marketing Anda"}),h("b",{text:kode}),h("div",{text:n})),
+        h("p",{class:"faint",style:"margin:0",text:"Simpan ID dan PIN Anda. Lain kali pilih nama Anda di daftar, lalu masukkan PIN."}),h("button",{class:"btn primary",onclick:close,text:"Mulai mencatat"}))}
     catch(e){btn.disabled=false;btn.textContent="Buat ID saya";toast(errMsg(e))}};
-  reg.append(h("h3",{text:"Belum terdaftar? Buat ID baru"}),field("Nama",nama),field("No. HP / WA",hp),btn);
+  reg.append(h("h3",{text:"Belum terdaftar? Buat ID baru"}),field("Nama",nama),field("No. HP / WA",hp),h("div",{class:"two"},field("Buat PIN (4–6 angka)",pin1),field("Ulangi PIN",pin2)),h("span",{class:"hint",text:"PIN dipakai setiap masuk, agar data Anda tidak bisa dibuka orang lain."}),btn);
   const w=h("div",{class:"welcome",role:"dialog","aria-modal":"true","aria-label":"Masuk"},h("div",{class:"in"},
     h("div",{class:"row welcome-brand"},h("img",{src:"logo-ohana.png",alt:"Ohana Enterprise",class:"brandlogo"}),S.me||S.isOwner||force?h("button",{class:"x spacer","aria-label":"Tutup",onclick:close,text:"×"}):null),
-    h("h1",{text:"Siapa Anda?"}),h("p",{class:"muted",style:"margin:0",text:"Pilih nama Anda. Tidak perlu kata sandi."}),q,list,reg,
+    h("h1",{text:"Siapa Anda?"}),h("p",{class:"muted",style:"margin:0",text:"Pilih nama Anda, lalu masukkan PIN."}),q,list,reg,
     S.isOwner?h("button",{class:"btn",onclick:close,text:"Saya owner, lihat semua data saja"}):h("button",{class:"btn",onclick:()=>{w.remove();ownerLogin()},text:"Masuk sebagai owner"})));
   document.body.append(w);
 }
@@ -638,7 +654,9 @@ function sheet(title,body,{onSave,onDelete,saveLabel="Simpan"}={}){
 }
 function field(label,input,hint){const id=input.id||("f"+Math.random().toString(36).slice(2,8));input.id=id;return h("div",{class:"field"},h("label",{for:id,text:label}),input,hint?h("span",{class:"hint",text:hint}):null)}
 function mSelect(id,val){const s=h("select",{id});s.append(h("option",{value:"",text:"Pilih marketing"}));S.tim.filter(m=>(m.aktif!==false||m.id===val)&&(S.isOwner||m.id===S.me)).forEach(m=>s.append(h("option",{value:m.id,text:m.nama})));s.value=val||"";return s}
-function errMsg(e){const c=e&&e.code;if(e&&e.owner)return e.message;if(c==="42501")return"Hanya owner yang bisa melakukan ini.";if(c&&/^[0-9A-Z]{5}$|^PGRST/.test(c))return"Gagal menyimpan: "+(e.message||c);if(c==="invalid_argument")return"Tidak bisa menyimpan. Akun Anda mungkin hanya punya akses lihat.";if(c==="quota_exceeded")return"Penyimpanan penuh. Hapus data lama lalu coba lagi.";if(e&&e.message&&!c)return e.message;return"Gagal menyimpan ("+(c||"error")+"). Coba lagi."}
+function errMsg(e){const c=e&&e.code;const mm=String((e&&e.message)||"");
+  const P={PIN_SALAH:"PIN salah. Coba lagi.",PIN_TERKUNCI:"Terlalu banyak PIN salah. Coba lagi 15 menit lagi, atau minta owner mereset PIN.",PIN_FORMAT:"PIN harus 4–6 angka.",PIN_BELUM_ADA:"PIN belum dibuat.",PIN_SUDAH_ADA:"PIN sudah pernah dibuat. Masukkan PIN Anda.",NAMA_SUDAH_ADA:"Nama ini sudah terdaftar. Pilih dari daftar di atas.",NAMA_KOSONG:"Tulis nama Anda dulu.",BUKAN_MILIK_ANDA:"Data ini bukan milik Anda.",HANYA_OWNER:"Hanya owner yang bisa melakukan ini."};
+  for(const k in P)if(mm.includes(k))return P[k];if(e&&e.owner)return e.message;if(c==="42501")return"Hanya owner yang bisa melakukan ini.";if(c&&/^[0-9A-Z]{5}$|^PGRST/.test(c))return"Gagal menyimpan: "+(e.message||c);if(c==="invalid_argument")return"Tidak bisa menyimpan. Akun Anda mungkin hanya punya akses lihat.";if(c==="quota_exceeded")return"Penyimpanan penuh. Hapus data lama lalu coba lagi.";if(e&&e.message&&!c)return e.message;return"Gagal menyimpan ("+(c||"error")+"). Coba lagi."}
 function needDb(){if(!db){toast("Belum tersambung ke server. Periksa koneksi internet lalu muat ulang.");return false}return true}
 function rupiahInput(id,val){const i=h("input",{id,inputmode:"numeric",placeholder:"0",value:Number(val)?Number(val).toLocaleString("id-ID"):""});i.addEventListener("input",()=>{const n=parseRp(i.value);i.value=n?n.toLocaleString("id-ID"):""});return i}
 
@@ -648,12 +666,16 @@ function editM(m){if(!needDb())return;m=m||{};
   const wil=h("input",{id:"m-wil",value:m.wilayah||"",placeholder:"mis. Jakarta Selatan"});
   const tgt=rupiahInput("m-tgt",m.target);
   const akt=h("input",{type:"checkbox",id:"m-aktif"});akt.checked=m.aktif!==false;
+  const rpin=pinInput("m-pin");
   const aktF=h("label",{class:"row",style:"gap:10px;font-weight:600"},akt,h("span",null,"Masih aktif bekerja",h("br"),h("span",{class:"hint",text:"Hilangkan centang untuk marketing yang sudah keluar. Namanya hilang dari daftar dan dasbor, tapi riwayat rekapnya tetap tersimpan."})));
-  sheet(m.id?"Ubah marketing":"Tambah marketing",[field("Nama",nama),h("div",{class:"two"},field("No. HP",hp),field("Wilayah",wil)),field("Target nilai closing per bulan (Rp)",tgt,"Boleh dikosongkan. Dipakai untuk bar target di dasbor."),m.id?aktF:null,
+  sheet(m.id?"Ubah marketing":"Tambah marketing",[field("Nama",nama),h("div",{class:"two"},field("No. HP",hp),field("Wilayah",wil)),field("Target nilai closing per bulan (Rp)",tgt,"Boleh dikosongkan. Dipakai untuk bar target di dasbor."),m.id?aktF:null,field(m.id?"Reset PIN (isi hanya jika ingin mengganti)":"PIN untuk marketing ini",rpin,"4–6 angka. Beri tahu marketing PIN barunya."),
     m.id?h("p",{class:"hint",style:"margin:0",text:"Tombol Hapus menghapus marketing ini beserta SEMUA calon klien, aktivitas, dan foto buktinya secara permanen."}):null],{
     onSave:async()=>{if(!nama.value.trim()){toast("Nama wajib diisi");nama.focus();return false}
       const data={nama:nama.value.trim(),hp:hp.value.trim(),wilayah:wil.value.trim(),target:parseRp(tgt.value),aktif:m.id?akt.checked:true,diubah:Date.now()};
-      if(m.id)await db.doc("tim/"+m.id).update(data);else{data.dibuat=Date.now();data.kode=nextKode();await db.collection("tim").add(data)}toast("Tersimpan")},
+      if(rpin.value&&!/^[0-9]{4,6}$/.test(rpin.value)){toast("PIN harus 4–6 angka");return false}
+      let id=m.id;if(m.id)await db.doc("tim/"+m.id).update(data);else{data.dibuat=Date.now();data.kode=nextKode();id=(await db.collection("tim").add(data)).id}
+      if(rpin.value){const{error}=await sb.rpc("reset_pin",{p_id:id,p_pin:rpin.value});if(error)throw error;toast("Tersimpan. PIN baru: berlaku sekarang.");return}
+      toast("Tersimpan")},
     onDelete:m.id?async()=>{
       const A=S.akt.filter(x=>x.marketingId===m.id);const ps=A.flatMap(x=>(x.foto||[]).map(f=>f.path)).filter(Boolean);
       if(ps.length)await sb.storage.from("bukti").remove(ps);
@@ -780,24 +802,37 @@ buildNav();show(location.hash.slice(1)||"dasbor");fabLabel();
 /* ---------- koneksi Supabase ---------- */
 const SB_URL="https://vneoasvyhcdbacvvwifq.supabase.co",SB_KEY="sb_publishable_SluSMyt7IGQahkFDZDGAfg_QbXO02WQ";
 const listeners={tim:[],prospek:[],aktivitas:[],pengaturan:[]},cache={};
-async function refetch(t){const{data,error}=await sb.from(t).select("*").order(t==="pengaturan"?"id":"dibuat",{ascending:true}).limit(t==="aktivitas"?5000:2000);if(error)throw error;cache[t]=data||[];listeners[t].forEach(l=>l(cache[t]))}
+const PRIV=t=>t==="prospek"||t==="aktivitas";
+let pin=lsGet("pm.pin")||"";
+function lupakanPin(){pin="";lsSet("pm.pin","");S.me="";lsSet("pm.me","")}
+async function refetch(t){
+  if(PRIV(t)&&!S.isOwner){
+    if(!S.me||!pin){cache.prospek=[];cache.aktivitas=[]}
+    else{const{data,error}=await sb.rpc("data_saya",{p_id:S.me,p_pin:pin});
+      const em=error?(error.message||""):(data&&data.error)||"";
+      if(/PIN_/.test(em)){lupakanPin();setTimeout(()=>welcome(false),50);throw new Error(em)}
+      if(error)throw error;
+      cache.prospek=data.prospek||[];cache.aktivitas=data.aktivitas||[]}
+    ["prospek","aktivitas"].forEach(k=>listeners[k].forEach(l=>l(cache[k])));return}
+  const{data,error}=await sb.from(t).select("*").order(t==="pengaturan"?"id":"dibuat",{ascending:true}).limit(t==="aktivitas"?5000:2000);if(error)throw error;cache[t]=data||[];listeners[t].forEach(l=>l(cache[t]))}
+async function simpanSaya(t,row){const{data,error}=await sb.rpc("simpan_saya",{p_id:S.me,p_pin:pin,p_tabel:t,p_row:row});if(error)throw error;if(typeof data==="string"&&data.startsWith("ERR:"))throw new Error(data.slice(4));refetch(t).catch(()=>{});return data}
 function refetchAll(){Object.keys(listeners).forEach(t=>{if(listeners[t].length)refetch(t).catch(()=>{})})}
 const denied=()=>{const e=new Error("Hanya owner yang bisa melakukan ini. Masuk sebagai owner di tab Tim.");e.owner=true;return e};
 function makeDb(){
   const snapOf=rows=>({docs:rows.map(r=>({id:r.id,exists:true,data:()=>r})),metadata:{fromCache:false}});
   const docRef=(t,id)=>({
     get:async()=>{const{data}=await sb.from(t).select("*").eq("id",id).maybeSingle();return{exists:!!data,data:()=>data}},
-    update:async d=>{const{data,error}=await sb.from(t).update(d).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw denied();refetch(t).catch(()=>{})},
-    set:async d=>{const{data,error}=await sb.from(t).update(d).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw denied();refetch(t).catch(()=>{})},
+    update:async d=>{if(PRIV(t)&&!S.isOwner){await simpanSaya(t,Object.assign({},d,{id}));return}const{data,error}=await sb.from(t).update(d).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw denied();refetch(t).catch(()=>{})},
+    set:async d=>{if(PRIV(t)&&!S.isOwner){await simpanSaya(t,Object.assign({},d,{id}));return}const{data,error}=await sb.from(t).update(d).eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw denied();refetch(t).catch(()=>{})},
     delete:async()=>{const{data,error}=await sb.from(t).delete().eq("id",id).select("id");if(error)throw error;if(!data||!data.length)throw denied();refetch(t).catch(()=>{})},
     onSnapshot:(next,err)=>{listeners[t].push(rows=>{const r=rows.find(x=>x.id===id);next({exists:!!r,data:()=>r})});refetch(t).catch(e=>err&&err(e));return()=>{}}});
   const coll=t=>{const q={orderBy:()=>q,limit:()=>q,
     onSnapshot:(next,err)=>{listeners[t].push(rows=>next(snapOf(rows)));refetch(t).catch(e=>err&&err(e));return()=>{}},
-    add:async d=>{const{data,error}=await sb.from(t).insert(d).select("id").single();if(error)throw error;refetch(t).catch(()=>{});return{id:data.id}},
+    add:async d=>{if(PRIV(t)&&!S.isOwner)return{id:await simpanSaya(t,d)};const{data,error}=await sb.from(t).insert(d).select("id").single();if(error)throw error;refetch(t).catch(()=>{});return{id:data.id}},
     doc:id=>docRef(t,id)};return q};
   return{collection:coll,doc:p=>{const[t,id]=p.split("/");return docRef(t,id)}};
 }
-async function refreshOwner(){try{const{data}=await sb.auth.getSession();const em=(data.session&&data.session.user&&data.session.user.email)||"";S.ownerEmail=em;S.isOwner=!!em}catch(e){S.isOwner=false}applyScope();show(S.view)}
+async function refreshOwner(){try{const{data}=await sb.auth.getSession();const em=(data.session&&data.session.user&&data.session.user.email)||"";S.ownerEmail=em;S.isOwner=!!em}catch(e){S.isOwner=false}applyScope();show(S.view);if(db)refetchAll()}
 function renderOwnerCard(){const c=$("#ownerCard");
   c.replaceChildren(h("div",{style:"flex:1;min-width:0"},h("div",{class:"faint",text:"Akses owner"}),h("b",{text:S.isOwner?S.ownerEmail:"Belum masuk"})),
     S.isOwner?h("button",{class:"btn sm",onclick:async()=>{await sb.auth.signOut();toast("Anda sudah keluar")},text:"Keluar"}):h("button",{class:"btn sm primary",onclick:ownerLogin,text:"Masuk owner"}))}
@@ -820,7 +855,7 @@ function newPassword(){const pw=h("input",{id:"o-new",type:"password",autocomple
   await refreshOwner();
   const timer=setTimeout(()=>{if(!(S.loaded.tim&&S.loaded.prospek&&S.loaded.akt))banner("Data belum bisa dimuat. Periksa koneksi internet Anda.")},10000);
   const afterLoad=()=>{if(S.welcomeShown)return;S.welcomeShown=true;
-    if(S.me&&timAktif().some(m=>m.id===S.me))return;
+    if(S.me&&timAktif().some(m=>m.id===S.me)&&(S.isOwner||pin))return;
     S.me="";if(!S.isOwner)welcome(false)};
   db.doc("pengaturan/umum").onSnapshot(sn=>{S.cfg=sn.exists?sn.data():null;render()},()=>{});
   const sub=(key,q)=>{q.onSnapshot(sn=>{RAW[key]=sn.docs.map(d=>Object.assign({},d.data()));applyScope();S.loaded[key]=true;if(S.loaded.tim&&S.loaded.prospek&&S.loaded.akt){clearTimeout(timer);banner("");afterLoad()}render()},
