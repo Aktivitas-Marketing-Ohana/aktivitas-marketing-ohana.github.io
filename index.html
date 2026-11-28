@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="app-version" content="2.1">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="theme-color" content="#000000">
 <title>Aktivitas Tim Ohana</title>
 <link rel="icon" href="logo-ohana.png">
@@ -316,6 +318,11 @@ table.rekap tfoot td{font-weight:800;background:var(--surface-2)}
 (function(){
 "use strict";
 /* ---------- konstanta ---------- */
+const APP_VER="2.1";
+/* cek versi baru: kalau web sudah diperbarui, muat ulang otomatis (saat tidak ada form terbuka) */
+async function cekVersi(){try{const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});const t=await r.text();const m=t.match(/name="app-version" content="([^"]+)"/);
+  if(m&&m[1]!==APP_VER){if(document.querySelector(".overlay")||document.querySelector(".welcome input:focus")){setTimeout(cekVersi,20000);return}location.replace(location.pathname+"?v="+m[1]+location.hash)}}catch(e){}}
+setTimeout(cekVersi,3000);setInterval(cekVersi,5*60*1000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")cekVersi()});
 const VIEWS=[
  {k:"dasbor",l:"Dasbor",i:'<path d="M3 13h8V3H3zM13 21h8V11h-8zM3 21h8v-6H3zM13 3v6h8V3z"/>'},
  {k:"aktivitas",l:"Aktivitas",i:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M8 17h6"/>'},
@@ -667,7 +674,7 @@ function welcome(force){
       avatar(m.id,34),h("b",{style:"flex:1;min-width:0",text:m.nama}),h("span",{class:"kode",text:m.kode||""}))):[h("div",{class:"faint",text:S.tim.length?"Nama tidak ditemukan. Daftar di bawah.":"Belum ada yang terdaftar. Jadilah yang pertama."})]))};
   q.addEventListener("input",draw);draw();
   const nama=h("input",{id:"w-nama",placeholder:"Nama lengkap Anda"});const hp=h("input",{id:"w-hp",inputmode:"tel",placeholder:"08xx (boleh kosong)"});
-  const dv=divSelect("w-div","");
+  const dv=divSelect("w-div","");const gw=grupSelect("w-grup","");
   const pin1=pinInput("w-pin1"),pin2=pinInput("w-pin2");
   const reg=h("div",{class:"card",style:"display:flex;flex-direction:column;gap:12px"});
   const btn=h("button",{class:"btn primary",text:"Buat ID saya"});
@@ -678,12 +685,12 @@ function welcome(force){
     if(pin1.value!==pin2.value){toast("Kedua PIN tidak sama");pin2.focus();return}
     btn.disabled=true;btn.textContent="Membuat ID…";
     try{const{data:r,error}=await sb.rpc("daftar_marketing",{p_nama:n,p_hp:hp.value.trim(),p_pin:pin1.value});if(error)throw error;const kode=r.kode;
-      await sb.rpc("ubah_profil",{p_id:r.id,p_pin:pin1.value,p_divisi:dv.value,p_foto:null}).catch(()=>{});
+      await sb.rpc("ubah_profil",{p_id:r.id,p_pin:pin1.value,p_divisi:dv.value,p_foto:null,p_grup:gw.value}).catch(()=>{});
       pin=pin1.value;lsSet("pm.pin",pin);await refetch("tim").catch(()=>{});setMe(r.id);refetchAll();
       reg.replaceChildren(h("div",{class:"idcard"},h("div",{class:"faint",text:"ID Anda"}),h("b",{text:kode}),h("div",{text:n})),
         h("p",{class:"faint",style:"margin:0",text:"Simpan ID dan PIN Anda. Lain kali pilih nama Anda di daftar, lalu masukkan PIN. Pasang foto profil di tab Tim."}),h("button",{class:"btn primary",onclick:close,text:"Mulai mencatat"}))}
     catch(e){btn.disabled=false;btn.textContent="Buat ID saya";toast(errMsg(e))}};
-  reg.append(h("h3",{text:"Belum terdaftar? Buat ID baru"}),field("Nama",nama),h("div",{class:"two"},field("No. HP / WA",hp),field("Divisi",dv)),h("div",{class:"two"},field("Buat PIN (4–6 angka)",pin1),field("Ulangi PIN",pin2)),h("span",{class:"hint",text:"PIN dipakai setiap masuk, agar data Anda tidak bisa dibuka orang lain."}),btn);
+  reg.append(h("h3",{text:"Belum terdaftar? Buat ID baru"}),field("Nama",nama),h("div",{class:"two"},field("No. HP / WA",hp),field("Divisi",dv)),S.grup.length?field("Tim",gw,"Pilih tim Anda. Kalau belum ada tim, biarkan kosong."):null,h("div",{class:"two"},field("Buat PIN (4–6 angka)",pin1),field("Ulangi PIN",pin2)),h("span",{class:"hint",text:"PIN dipakai setiap masuk, agar data Anda tidak bisa dibuka orang lain."}),btn);
   const w=h("div",{class:"welcome",role:"dialog","aria-modal":"true","aria-label":"Masuk"},h("div",{class:"in"},
     h("div",{class:"row welcome-brand"},h("img",{src:"logo-ohana.png",alt:"Ohana Enterprise",class:"brandlogo"}),S.me||S.isOwner||force?h("button",{class:"x spacer","aria-label":"Tutup",onclick:close,text:"×"}):null),
     h("h1",{text:"Siapa Anda?"}),h("p",{class:"muted",style:"margin:0",text:"Pilih nama Anda, lalu masukkan PIN."}),q,list,reg,
@@ -698,20 +705,21 @@ function renderCfg(){const box=$("#cfgCard");box.hidden=!S.isOwner;if(!S.isOwner
   box.replaceChildren(h("h3",{text:"Target untuk penilaian (owner)"}),h("p",{class:"faint",style:"margin:4px 0 12px",text:"Dipakai menghitung skor performa: 60% aktivitas dibanding target, 40% rencana yang terlaksana. Hari off tidak dihitung sebagai hari kerja."}),
     h("div",{class:"two"},field("Aktivitas per hari kerja",a),field("Hari kerja per minggu",hk)),h("div",{class:"row",style:"margin-top:10px"},sv));}
 /* profil sendiri: foto & divisi */
-async function simpanProfil(id,divisi,foto){const{data,error}=await sb.rpc("ubah_profil",{p_id:id,p_pin:S.isOwner?"":pin,p_divisi:divisi,p_foto:foto});if(error)throw error;if(typeof data==="string"&&data.startsWith("ERR:"))throw new Error(data.slice(4));await refetch("tim").catch(()=>{})}
+function grupSelect(id,val){const s=h("select",{id},h("option",{value:"",text:"Belum masuk tim"}),...S.grup.map(g=>h("option",{value:g.id,text:g.nama+(g.divisi?" ("+DL[g.divisi]+")":"")})));s.value=val||"";return s}
+async function simpanProfil(id,divisi,foto,grup){const{data,error}=await sb.rpc("ubah_profil",{p_id:id,p_pin:S.isOwner?"":pin,p_divisi:divisi,p_foto:foto,p_grup:grup==null?null:grup});if(error)throw error;if(typeof data==="string"&&data.startsWith("ERR:"))throw new Error(data.slice(4));await refetch("tim").catch(()=>{})}
 function fotoProfilInput(id,onDone){const inp=h("input",{type:"file",accept:"image/*",style:"display:none"});
   inp.addEventListener("change",async()=>{const f=inp.files[0];inp.value="";if(!f)return;toast("Mengunggah foto…");
     try{const url=await storeProfil(f);await simpanProfil(id,null,url);toast("Foto profil diganti");onDone&&onDone()}catch(e){toast(errMsg(e))}});return inp}
 function renderProfil(){const box=$("#profilCard");const me=mById(S.me);if(!me){box.hidden=true;return}box.hidden=false;
   const inp=fotoProfilInput(me.id,render);
   const dv=divSelect("p-div",me.divisi,"Belum dipilih");dv.onchange=async()=>{try{await simpanProfil(me.id,dv.value,null);toast("Divisi tersimpan")}catch(e){toast(errMsg(e))}};
-  const g=grupById(me.grup_id);
+  const gsel=grupSelect("p-grup",me.grup_id);gsel.onchange=async()=>{try{await simpanProfil(me.id,null,null,gsel.value);toast(gsel.value?"Tim tersimpan":"Keluar dari tim")}catch(e){toast(errMsg(e))}};
   box.replaceChildren(h("h3",{text:"Profil saya"}),h("div",{class:"row",style:"margin-top:10px;gap:14px;align-items:center"},
     (()=>{const a=avatar(me.id,72);a.classList.add("pfp");return a})(),
     h("div",{style:"flex:1;min-width:0;display:flex;flex-direction:column;gap:8px"},
       h("label",{class:"btn sm",style:"align-self:flex-start"},inp,me.foto?"Ganti foto profil":"+ Pasang foto profil"),
       me.foto?h("button",{class:"btn sm",style:"align-self:flex-start",onclick:async()=>{try{await simpanProfil(me.id,null,"");toast("Foto profil dihapus")}catch(e){toast(errMsg(e))}},text:"Hapus foto"}):null)),
-    h("div",{class:"two",style:"margin-top:12px"},field("Divisi",dv),h("div",{class:"field"},h("span",{class:"lbl",text:"Tim"}),h("b",{text:g?g.nama:"Belum masuk tim"}),h("span",{class:"hint",text:"Tim diatur oleh owner."}))))}
+    h("div",{class:"two",style:"margin-top:12px"},field("Divisi",dv),field("Tim",gsel)))}
 /* tim (kelompok) di dalam divisi */
 function renderGrup(){const box=$("#grupCard");box.hidden=!S.isOwner;if(!S.isOwner)return;
   const L=S.grup.filter(g=>!S.fDiv||S.fDiv==="-"||g.divisi===S.fDiv);
